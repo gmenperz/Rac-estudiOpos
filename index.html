@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Racó d'estudi</title>
+<meta name="description" content="Espai per concentrar-se mentre s'estudia, en català. Té cinc escenes romanes il·lustrades amb una frase gravada (matí, migdia, tarda, vespre i nit) on el sol o la lluna es mou a mesura que passa el bloc, un rellotge petit tipus Pomodoro, sons ambientals, tasques, notes per a distraccions, una frase d’ànim diferent cada dia i un calaix amb la programació didàctica i el temari de llatí o de català, a triar. Study room, focus timer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;600&display=swap">
+<style>
+:root{color-scheme:dark;--land:#0c2429;--soft:#17383e;--btn:#285057;--top:#eef6f1;--orb:#fffdf0;--halo:#fffdf000;--veil:color-mix(in srgb,var(--land) 76%,transparent);--ink:#eef6f1;--dim:color-mix(in srgb,var(--ink) 82%,var(--land));--pink:#ffb3a7}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.5 "Albert Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:var(--veil);cursor:pointer}
+button:hover{background:var(--land)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.scene{position:relative;min-height:max(660px,66vh,44vw);display:flex;flex-direction:column;overflow:hidden}
+.calm .scene{min-height:100%}.calm .desk,.calm .opts{display:none}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+#moon{position:absolute;width:clamp(44px,7vw,68px);aspect-ratio:1;border-radius:50%;background:var(--orb);box-shadow:0 0 0 12px var(--halo);transform:translate(-50%,-50%);transition:left 1s linear,top 1s linear}
+header{position:relative;display:flex;gap:8px;align-items:center;padding:14px 16px}
+header{color:var(--top);align-items:flex-start!important}
+.hi{margin-right:auto}
+#time{flex:none}
+#dia{color:var(--ink);background:var(--veil);border-radius:16px;padding:7px 14px;margin-top:8px;max-width:36ch;width:fit-content;line-height:1.4}
+h1{line-height:44px}
+h1{font-size:20px;font-weight:600;margin-right:auto}
+.clock{position:relative;margin:auto auto 0;padding:0 16px 20px;text-align:center;max-width:100%}
+#now{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:18px;overflow-wrap:anywhere;max-width:min(34ch,100%);width:fit-content;margin:0 auto 10px;background:var(--veil);border-radius:20px;padding:5px 18px}
+#say:not(:empty){width:fit-content;margin-inline:auto;background:var(--veil);border-radius:20px;padding:5px 16px}
+#time{font-size:16px;color:inherit;font-variant-numeric:tabular-nums;background:none;padding:8px}
+#time:hover{background:none;text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+#go{background:var(--pink);color:#2b1512;font-weight:600;font-size:18px;padding:10px 32px;min-height:52px;border-radius:26px}
+.opts{margin-top:14px}
+@media(max-width:600px){.scene{min-height:770px}.scene>svg{height:calc(100% - 100px)}}
+@media(max-width:500px){#full{display:none}}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--land)}
+.opts label{background:var(--veil);border-radius:22px;padding:0 6px 0 16px;min-height:44px;display:flex;align-items:center;gap:6px}
+.opts input{width:58px;height:36px;border:0;border-radius:18px;background:#ffffff1f;text-align:center}
+</style>
+<section class="scene">
+<svg id="sky" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<div id="moon"></div>
+<svg id="view" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<header><div class="hi"><h1>Racó d'estudi</h1><p id="dia"></p></div><button id="time">25:00</button></header>
+<div class="clock">
+<p id="now"></p>
+<div class="row"><button id="reset">Reinicia</button><button id="go">Comença</button><button id="skip">Salta</button></div>
+<div class="row opts"><span class="row" id="pre"></span>
+<label for="fm">Estudi <input id="fm" type="number" min="1" max="180" inputmode="numeric"></label>
+<label for="rm">Descans <input id="rm" type="number" min="1" max="60" inputmode="numeric"></label></div>
+<div class="row" style="margin-top:8px"><button id="calm" aria-pressed="false">Només el paisatge</button><button id="full">Pantalla completa</button></div>
+<p id="say" role="status" style="margin-top:8px"></p>
+</div>
+</section>
+<style>
+.desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:36px 44px;max-width:1240px;margin:auto;padding:28px max(16px,4vw) 48px}
+h2{font-size:21px;font-weight:600;margin-bottom:12px}
+.desk p{color:var(--dim)}
+form{display:flex;gap:8px}
+.desk input[type=text],textarea{width:100%;min-height:44px;border:1px solid color-mix(in srgb,var(--ink) 30%,var(--soft));border-radius:12px;background:var(--soft);padding:9px 12px}
+textarea{min-height:170px;resize:vertical;display:block}
+::placeholder{color:var(--dim);opacity:1}
+.desk button{background:var(--btn);flex:none}.desk button:hover{filter:brightness(1.2)}
+ul{list-style:none;margin:10px 0;padding:0}
+li{display:flex;align-items:center;gap:4px}
+li label{flex:1;display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+li input{width:22px;height:22px;flex:none;accent-color:var(--pink)}
+li.done label{color:var(--dim);text-decoration:line-through}
+.desk li button{background:none;padding:8px 10px;color:var(--dim)}
+.snd{display:grid;grid-template-columns:104px 1fr;align-items:center;min-height:44px}
+input[type=range]{width:100%;height:44px;accent-color:var(--pink);margin:0}
+</style>
+<style>
+.looks{grid-column:1/-1}
+#looks{display:grid;grid-template-columns:repeat(5,minmax(124px,1fr));gap:10px;overflow-x:auto;padding:4px;margin:0 -4px 8px}
+#looks button{padding:0 0 8px;border-radius:14px;overflow:hidden;background:var(--soft)}
+#looks svg{display:block;width:100%;aspect-ratio:5/3;margin-bottom:6px}
+#looks button[aria-pressed=true]{background:var(--ink);color:var(--land);font-weight:600}
+#looks button:focus-visible{outline-offset:-3px}
+#auto[aria-pressed=true],.desk [data-esp][aria-pressed=true]{background:var(--ink);color:var(--land)}
+</style>
+<main class="desk">
+<section class="looks"><h2>Escena</h2><div id="looks"></div><p id="dita" style="margin-bottom:12px"></p><button id="auto">Canvia segons l’hora</button></section>
+<section class="looks esp"><h2>Preparo les opos de</h2><div class="row"><button data-esp="llati">Llatí</button><button data-esp="catala">Català</button></div></section>
+<section><h2>Què vull acabar</h2>
+<form id="add"><input type="text" id="task" maxlength="140" aria-label="Nova tasca" placeholder="Ex.: exercicis del tema 3"><button>Afegeix</button></form>
+<ul id="list"></ul><p id="none">La primera tasca pendent apareixerà sota el dibuix.</p><button id="undo" hidden>Desfés l'eliminació</button><button id="open" style="margin-top:10px">Obre el temari i la programació</button></section>
+<section><h2>Sons de fons</h2><div id="mix"></div><button id="mute" style="margin-top:8px">Silencia-ho tot</button></section>
+<section><h2>Ja hi pensaré després</h2><textarea id="notes" aria-label="Distraccions per a més tard" placeholder="Si et ve al cap una altra cosa, apunta-la aquí i continua estudiant."></textarea>
+<p id="stat" style="margin-top:12px"></p></section>
+</main>
+<style>
+dialog{width:min(680px,calc(100% - 24px));height:min(760px,calc(100% - 24px));padding:0;border:0;border-radius:20px;background:var(--soft);color:var(--ink)}
+#who{height:fit-content;margin:auto;width:min(400px,calc(100% - 24px));padding:28px 24px;text-align:center}
+#who p{color:var(--dim);margin-bottom:18px}
+#who button{font-size:18px;padding:12px 30px;background:var(--btn)}
+.esp .row{justify-content:flex-start}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#06161ad9}
+.top{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
+.top button[aria-pressed=true]{background:var(--ink);color:var(--land)}
+#shut{margin-left:auto}
+#body{overflow-y:auto;padding:4px 20px 24px;overscroll-behavior:contain}
+#body p{color:var(--dim);margin:4px 0 12px}
+details{border-top:1px solid color-mix(in srgb,var(--ink) 20%,var(--soft))}
+summary{min-height:52px;padding:13px 0;font-size:18px;font-weight:600;cursor:pointer}
+dialog li{gap:10px;padding:5px 0;align-items:center}
+dialog li b{font-weight:600;color:var(--pink);width:26px;flex:none}
+dialog li span{flex:1}
+dialog ul{margin:0 0 14px}
+#body a{color:var(--pink)}
+</style>
+<dialog id="who" aria-labelledby="whoT"><h2 id="whoT">Quines opos prepares?</h2><p>Ho pots canviar quan vulguis.</p><div class="row"><button data-esp="llati">Llatí</button><button data-esp="catala">Català</button></div></dialog>
+<dialog id="dlg" aria-label="Temari i programació">
+<div class="top"><button id="vT">Temari</button><button id="vP">Programació</button><button id="shut">Tanca</button></div>
+<div id="body"></div>
+</dialog>
+<script>{
+const $=i=>document.getElementById(i),KEY='raco-estudi-1';
+const PRE=[[15,3],[25,5],[50,10]],SND=[['rain','Pluja'],['sea','Onades'],['wind','Vent'],['fire','Llar de foc'],['brown','Soroll greu']];
+const day=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={f:25,r:5,phase:'f',left:1500,end:0,n:0,tasks:[],notes:'',mix:{},calm:false,day:day(),blocks:0,mins:0,draft:'',look:'auto',esp:'llati'},gone=null,ac=null,vol={},bus;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const total=()=>60*(S.phase==='f'?S.f:S.n&&S.n%4===0?S.r*3:S.r);
+const left=()=>S.end?Math.max(0,(S.end-Date.now())/1000):S.left;
+
+
+const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const cy=(x,y,h,c)=>`<path fill="${c}" d="M${x} ${y}c${-h*.16} ${-h*.3} ${-h*.1} ${-h*.75} 0 ${-h}c${h*.1} ${h*.25} ${h*.16} ${h*.7} 0 ${h}z"/>`;
+const pine=(x,y,s,c,d)=>`<path fill="${d}" d="M${x-4*s} ${y}l${2*s} ${-62*s}l${-22*s} ${-22*s}h${6*s}l${18*s} ${14*s}l${16*s} ${-16*s}h${6*s}l${-18*s} ${24*s}l${2*s} ${62*s}z"/><path fill="${c}" d="M${x-58*s} ${y-80*s}q${-6*s} ${-22*s} ${22*s} ${-26*s}q${12*s} ${-22*s} ${38*s} ${-17*s}q${30*s} ${-6*s} ${38*s} ${16*s}q${26*s} ${6*s} ${18*s} ${27*s}q${-58*s} ${12*s} ${-116*s} 0z"/>`;
+const olive=(x,y,s)=>`<path fill="#6b5844" d="M${x-7*s} ${y}q${8*s} ${-22*s} ${-6*s} ${-44*s}h${10*s}l${5*s} ${14*s}l${8*s} ${-14*s}h${8*s}q${-14*s} ${24*s} ${-8*s} ${44*s}z"/><g fill="#7f9f72"><circle cx="${x-22*s}" cy="${y-54*s}" r="${22*s}"/><circle cx="${x+22*s}" cy="${y-56*s}" r="${23*s}"/><circle cx="${x}" cy="${y-72*s}" r="${27*s}"/></g><g fill="#a3bd8c"><circle cx="${x-26*s}" cy="${y-61*s}" r="${13*s}"/><circle cx="${x-4*s}" cy="${y-82*s}" r="${15*s}"/></g>`;
+const cloud=(x,y,s,o=.8)=>`<path fill="#fff" opacity="${o}" d="M${x} ${y}q${2*s} ${-20*s} ${26*s} ${-18*s}q${14*s} ${-24*s} ${42*s} ${-10*s}q${26*s} ${-8*s} ${34*s} ${14*s}q${24*s} 0 ${24*s} ${14*s}z"/>`;
+const birds=(a,c)=>`<g fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round">${a.map(([x,y,s])=>`<path d="M${x-11*s} ${y-4*s}q${7*s} ${-5*s} ${11*s} ${4*s}q${4*s} ${-9*s} ${11*s} ${-4*s}"/>`).join('')}</g>`;
+const hole=(x,w,sp,b)=>`M${x} ${b}V${sp}a${w/2} ${w/2} 0 0 1 ${w} 0V${b}z`;
+const land=c=>`<path fill="${c}" d="M0 625c180-30 330 25 560 32s420-46 640-26v70H0z"/>`;
+const STARS=Array.from({length:46},(_,i)=>`<circle cx="${i*263%1200}" cy="${i*97%300+8}" r="${1+i%3*.6}" opacity="${.35+i%4*.15}"/>`).join('');
+const COLS=[455,508,561,615,668,721].map(x=>`<path fill="#d5e2d7" d="M${x+2} 304h20l2 92h-24z"/><path fill="#94b1aa" d="M${x+15} 304h7l2 92h-9z"/><path stroke="#adc4bb" stroke-width="1.5" d="M${x+7} 306v88M${x+11.5} 306v88"/><path fill="#e6eee2" d="M${x-2} 298h28l-4 7h-20zM${x-2} 391h28v5h-28z"/>`).join('');
+const TREES=[[30,210],[95,270],[165,190],[225,130],[985,140],[1045,220],[1115,290],[1180,230]].map(([x,h])=>{const y=655,w=h*.2;return`<path d="M${x} ${y-h}l${w*.6} ${h*.36}h${-w*.25}l${w*.45} ${h*.3}h${-w*.25}l${w*.45} ${h*.34}h${-w*2}l${w*.45} ${-h*.34}h${-w*.25}l${w*.45} ${-h*.3}h${-w*.25}z"/>`}).join('');
+const AQ=R(17,i=>hole(-25+75*i,50,300,342))+R(17,i=>hole(-25+75*i,50,385,520));
+// Cada escena: colors, recorregut del sol o la lluna, i dues capes de dibuix.
+const L={
+mati:{n:'Matí',w:'Aqüeducte',sky:['#5d9c80','#b4d6ae'],c:{land:'#1f5140',soft:'#2b6350',btn:'#3d7a64',top:'#0c2a1f',orb:'#fbfadc',halo:'#fbfadc50'},go:p=>[40+30*p,38-27*p],
+ back:cloud(200,250,1.1,.35)+cloud(860,215,1.3,.35),
+ front:`<path fill="#a9cdbd" d="M0 400C150 330 260 330 400 380S640 330 780 350s260-60 420-30v300H0z"/><path fill="#8abb9d" d="M0 450c200-60 420-20 620-20s380-60 580-30v220H0z"/>
+<path fill="#a97f58" fill-rule="evenodd" d="M-40 262H1240V520H-40z${AQ}" transform="translate(9 0)"/><path fill="#e3bf8c" fill-rule="evenodd" d="M-40 262H1240V520H-40z${AQ}"/>
+<path fill="#e3bf8c" d="M-40 224H1240v32H-40z"/><path fill="#f3d9ab" d="M-40 217H1240v8H-40z"/><text x="600" y="246" text-anchor="middle" font-family="Georgia,serif" font-size="19" letter-spacing="2" fill="#6b5844">GVTTA CAVAT LAPIDEM</text><path fill="#f3d9ab" d="M-40 253H1240v10H-40zM-40 342H1240v8H-40z"/><path fill="#c79c6c" d="M-40 263H1240v4H-40zM-40 350H1240v4H-40z"/>
+<g fill="#cfa675">${R(34,i=>`<rect x="${31+i*37.5%1200}" y="${i%2?372:318+i%3*7}" width="11" height="5"/>`)}</g>
+<path fill="#5f9a6c" d="M0 330C190 340 320 455 500 478H705C880 460 1010 345 1200 325V700H0z"/><path fill="#4a8459" d="M705 478C880 460 1010 345 1200 325V700H790C800 600 770 530 705 478z"/>
+<path fill="#8fd0d4" d="M585 478h38c10 40 60 70 150 160H330c70-70 240-110 255-160z"/><path fill="#c5ebe6" d="M560 530h70v3h-70zM470 580h120v4H470zM610 600h80v4h-80z"/>
+${olive(300,480,1)+olive(190,430,.8)+olive(905,480,1.05)+olive(1040,425,.85)+olive(445,515,.6)+olive(765,520,.6)}${birds([[480,196,1],[515,206,.8],[720,192,.9]],'#3b6a63')}`},
+migdia:{n:'Migdia',w:'Arc de triomf',sky:['#3f8ab8','#a3d0e6'],c:{land:'#1b4f78',soft:'#28618d',btn:'#3a78a6',top:'#062033',orb:'#f8fdff',halo:'#f8fdff50'},go:p=>[18+64*p,20-9*Math.sin(Math.PI*p)],
+ back:cloud(170,270,1.4,.4)+cloud(900,235,1.2,.4)+cloud(330,200,.7,.35),
+ front:`<path fill="#86b8cf" d="M0 390l130-70 110 40 150-90 170 100 170-70 180 60 140-60 150 70v80H0z"/>
+${pine(395,420,1.3,'#4f8f5a','#7a5a40')+pine(815,420,1.45,'#4f8f5a','#7a5a40')+pine(1010,420,1.1,'#5b9c65','#7a5a40')+pine(170,420,1.2,'#5b9c65','#7a5a40')}
+${[[-20,410],[790,430]].map(([x,w])=>`<path fill="#7d6c66" d="M${x} 352h${w}v66h${-w}z"/><path fill="#d9704f" d="M${x-8} 345l14-18h${w-12}l14 18z"/><path fill="#fbf1dc" d="M${x} 345h${w}v9h${-w}z"/>${R(12,i=>`<path fill="#fbf1dc" d="M${x+6+i*(w-22)/11} 354h10v64h-10z"/>`)}`).join('')}
+<path fill="#f1dfb5" d="M0 416H1200V700H0z"/><g stroke="#dcc48f" stroke-width="3">${R(13,i=>`<path d="M${600+(i-6)*52} 416L${600+(i-6)*190} 700"/>`)}<path d="M0 440H1200M0 474H1200M0 522H1200M0 590H1200"/></g>
+<path fill="#c9ab75" d="M482 420h236l26 16H508z"/>
+<path fill="#bfa27a" d="M560 420V322a40 40 0 0 1 80 0v98z"/><path fill="#8fc4d8" d="M574 418V326a33 33 0 0 1 66-4v96z"/><path fill="#f1dfb5" d="M574 408h66v12h-66z"/>
+<path fill="#fbeecf" fill-rule="evenodd" d="M480 280H720V420H480z${hole(560,80,322,420)}"/><path fill="#e2cb9c" d="M664 280h56v140h-56z"/>
+<path fill="none" stroke="#d3b782" stroke-width="7" d="M556 420V322a44 44 0 0 1 88 0v98"/><path fill="#fff8e4" d="M592 270h16l-3 22h-10z"/>
+${[492,528,656,692].map(x=>`<path fill="#fffaf0" d="M${x} 296h16v106h-16z"/><path fill="#d3b782" d="M${x+11} 296h5v106h-5z"/><path fill="#fffaf0" d="M${x-4} 288h24l-4 9h-16zM${x-4} 400h24v20h-24z"/>`).join('')}
+<path fill="#fffaf0" d="M468 270h264v10H468z"/><path fill="#d3b782" d="M476 280h248v6H476z"/><path fill="#fbeecf" d="M484 226h232v44H484z"/><path fill="#e2cb9c" d="M676 226h40v44h-40z"/><path fill="#fffaf0" d="M474 217h252v10H474z"/>
+<text x="600" y="255" text-anchor="middle" font-family="Georgia,serif" font-size="19" letter-spacing="1.5" fill="#7a5a34">DISCE VT DOCEAS</text>`},
+tarda:{n:'Tarda',w:'Port i far',sky:['#d9804f','#f7c48c'],c:{land:'#64291d',soft:'#7a3829',btn:'#96503b',top:'#34120c',orb:'#fff3d6',halo:'#fff3d650'},go:p=>[24+56*p,13+34*p*p],
+ back:cloud(230,280,1.2,.3)+cloud(780,240,1.3,.3),
+ front:`<path fill="#d99a72" d="M0 405c60-40 130-60 200-48s120 40 190 48z"/><path fill="#3d929a" d="M0 402H1200V700H0z"/><path fill="#2b7884" d="M0 470c200-14 400 14 600 0s400-14 600 0v230H0z"/><path fill="#1d5f6d" d="M0 555c200-16 400 16 600 0s400-16 600 0v145H0z"/>
+<g fill="#ffe3a6" opacity=".75"><path d="M400 416h110v3H400zM330 432h150v4H330zM430 452h120v4H430zM300 486h130v4H300zM560 500h110v4H560zM700 530h130v4H700z"/></g>
+<path fill="#9c6248" d="M630 440c10-26 40-34 70-36h90c90-30 200-60 410-64v110c-180 10-420 14-570-10z"/><path fill="#7a4838" d="M630 440c160 6 330-26 570-34v44c-180 10-420 14-570-10z"/>
+${pine(900,392,1,'#6d7d45','#5e3a2a')+pine(1010,378,1.25,'#6d7d45','#5e3a2a')+pine(1130,362,1.05,'#5f6f3d','#5e3a2a')}
+<path fill="#cf9a6c" d="M636 432h152v8H636z"/><path fill="#f6dcae" d="M636 405h152v28H636z"/><path fill="#fff0cd" d="M631 400h162v7H631z"/><text x="712" y="425" text-anchor="middle" font-family="Georgia,serif" font-size="16" letter-spacing=".5" fill="#6b3b2a">FESTINA LENTE</text><path fill="#f6dcae" d="M674 405l6-107h80l6 107z"/><path fill="#cf9a6c" d="M728 298h32l6 107h-42z"/><path fill="#fff0cd" d="M672 289h96v10h-96z"/><path fill="#f6dcae" d="M690 238h60v51h-60z"/><path fill="#cf9a6c" d="M726 238h24v51h-24z"/><path fill="#fff0cd" d="M684 230h72v9h-72z"/><path fill="#f6dcae" d="M704 204h32v26h-32z"/><path fill="#cf9a6c" d="M723 204h13v26h-13z"/>
+<path fill="#e4573d" d="M706 204c-4-16 10-18 12-34 10 10 22 20 16 34z"/><path fill="#ffd166" d="M713 204c-2-9 5-11 7-19 6 7 10 12 7 19z"/><path fill="#6b3b2a" d="M700 405v-26a10 10 0 0 1 20 0v26zM698 330h9v18h-9zM698 256h8v14h-8z"/>
+<path stroke="#6b3b2a" stroke-width="6" d="M530 250V412"/><path stroke="#6b3b2a" stroke-width="2" d="M530 252L446 398M530 252L632 396"/><path fill="#fff4da" d="M474 268h112q16 48-4 98H478q-18-50-4-98z"/><path fill="#d9573f" d="M501 268h16q6 48-2 98h-16q-7-48 2-98zM545 268h16q9 48-2 98h-16q8-50 2-98z"/><path fill="#6b3b2a" d="M466 262h128v7H466z"/>
+<path fill="#7c3f2b" d="M432 384q8 20 28 22h136q26-2 42-34 12 70-58 80H492q-50-6-60-68z"/><path fill="#5b2c20" d="M441 418q14 28 51 34h88q36-6 50-34-14 10-50 10h-90q-32 0-49-10z"/><path fill="#f6dcae" d="M455 408h150v5H455z"/><circle cx="612" cy="410" r="6" fill="#fff4da"/><circle cx="613" cy="410" r="2.6" fill="#40201a"/>
+<g stroke="#f0cd97" stroke-width="3">${R(7,i=>`<path d="M${480+i*17} 424l-14 40"/>`)}</g><path fill="#8fd0d0" d="M420 462h210v4H420z"/>${birds([[610,215,1],[640,232,.8],[455,232,.9]],'#7a3f2a')}`},
+vespre:{n:'Vespre',w:'Amfiteatre',sky:['#3f3a72','#f79a7e'],c:{land:'#3b2450',soft:'#4e3466',btn:'#684a83',top:'#fff0ea',orb:'#ffd9a0',halo:'#ffd9a040'},go:p=>[22+10*p,20+42*p],
+ back:`<g opacity=".7">${STARS}</g><g fill="#ffc2a3" opacity=".55"><path d="M120 330q160-16 330 0-160 12-330 0zM700 300q200-16 380 0-190 14-380 0zM420 365q140-10 260 0-130 10-260 0z"/></g>`,
+ front:`<path fill="#a35c80" d="M0 410c140-60 260-50 400-20s300-50 440-30 240 10 360-20v300H0z"/><path fill="#74426f" d="M0 455c180-40 380-20 560-20s420-50 640-10v250H0z"/>
+<path fill="#573259" d="M150 590C290 480 370 425 455 410H745C840 425 930 490 1060 590z"/>
+${cy(395,440,130,'#38204a')+cy(362,462,95,'#38204a')+cy(810,440,140,'#38204a')+cy(846,466,100,'#38204a')}
+<g transform="translate(0 -26)"><path fill="#c98774" d="M435 275V236A165 32 0 0 1 640 205l8 13 14 3V245A165 32 0 0 0 435 275z"/><g fill="#6d3f5c">${[[452,238],[480,228],[512,221],[546,217],[580,215],[614,216]].map(([x,y])=>`<path d="M${x-6} ${y+20}v-12a6 6 0 0 1 12 0v12z"/>`).join('')}</g>
+<ellipse cx="600" cy="275" rx="165" ry="32" fill="#7a4766"/><ellipse cx="600" cy="280" rx="138" ry="24" fill="#8f5670"/><ellipse cx="600" cy="285" rx="108" ry="17" fill="#6a3c5d"/><ellipse cx="600" cy="289" rx="72" ry="10" fill="#e0a583"/>
+<path fill="#eeb08e" d="M435 275A165 32 0 0 0 765 275V392A165 32 0 0 1 435 392z"/><path fill="#b97276" d="M690 302.500A165 32 0 0 0 765 275V392A165 32 0 0 1 690 419.500z"/>
+<g fill="none" stroke="#ffd0ad" stroke-width="5"><path d="M435 275A165 32 0 0 0 765 275M435 314A165 32 0 0 0 765 314M435 353A165 32 0 0 0 765 353"/></g>
+${[0,1,2].map(j=>R(13,i=>{const t=(i-6)*.225,x=600+165*Math.sin(t),w=24*Math.cos(t),y=307+j*39-32*(1-Math.cos(t))+2;return`<path fill="${j===2?'#ffdf8e':j&&i%4===1?'#ffc27a':'#5c3457'}" d="M${x-w/2} ${y+33-(j<2?3:-1)}V${y+w/2+3}a${w/2} ${w/2} 0 0 1 ${w} 0V${y+33-(j<2?3:-1)}z"/>`})).join('')}
+<path fill="#eeb08e" d="M435 392A165 32 0 0 0 765 392V420A165 32 0 0 1 435 420z"/><path fill="#ffd0ad" d="M435 392A165 32 0 0 0 765 392V396A165 32 0 0 1 435 396z"/><path id="amf" fill="none" d="M437 413A163 32 0 0 0 763 413"/><text font-family="Georgia,serif" font-size="14.5" fill="#4a2748" text-anchor="middle"><textPath href="#amf" startOffset="50%" textLength="296" lengthAdjust="spacingAndGlyphs">POSSVNT QVIA POSSE VIDENTVR</textPath></text></g><path fill="#c58a86" d="M584 424h32c4 40 40 70 90 130H500c50-50 80-90 84-130z" opacity=".55"/>
+${pine(150,620,2,'#3b2450','#3b2450')+pine(20,630,1.6,'#3b2450','#3b2450')+pine(1060,625,2.2,'#3b2450','#3b2450')+pine(1190,625,1.6,'#3b2450','#3b2450')}`},
+nit:{n:'Nit',w:'Temple',sky:['#143c46','#6fa39b'],c:{land:'#0c2429',soft:'#17383e',btn:'#285057',top:'#eef6f1',orb:'#fdfbea',halo:'#fdfbea00'},go:p=>[8+84*p,27-15*Math.sin(Math.PI*p)],
+ back:`<g fill="#eef6f1">${STARS}</g>`,
+ front:`<path fill="#4b7f7e" d="M0 440C120 400 190 330 290 345S450 430 560 400 760 290 880 320s200 100 320 70v190H0z"/>
+<path fill="#2d5c60" d="M0 480c150-60 260-20 380 10s260 0 400-20 280-70 420-40v150H0z"/>
+<path fill="#2f666a" d="M0 540h1200v160H0z"/>
+<g fill="#d5e8df" opacity=".35"><rect x="420" y="560" width="300" height="3" rx="1.5"/><rect x="500" y="580" width="180" height="3" rx="1.5"/><rect x="700" y="600" width="220" height="3" rx="1.5"/><rect x="290" y="612" width="170" height="3" rx="1.5"/></g>
+<path fill="#24555a" d="M215 575C330 480 385 424 470 418H735C820 424 880 480 985 575z"/>
+<path fill="#1b454a" d="M600 418h135c85 6 145 62 250 157H700c40-60-20-120-100-157z"/>
+<g fill="#123539"><path d="M392 440c-17-40-13-100 0-138 13 38 17 98 0 138zM358 462c-13-30-10-76 0-106 10 30 13 76 0 106zM808 440c-17-44-13-112 0-154 13 42 17 110 0 154zM846 466c-13-30-10-80 0-110 10 30 13 80 0 110z"/></g><path fill="#16393f" d="M455 298h290v98H455z"/>
+<path fill="#ffb3a7" d="M582 396v-62q18-16 36 0v62z"/><path fill="#ffd9cc" d="M591 396v-54q9-8 18 0v54z"/>
+${COLS}
+<g transform="translate(0 -13)"><path fill="#cfddd2" d="M600 220l166 54H434z"/><path fill="#8fada7" d="M600 233l118 38H482z"/><path fill="#a9c1b8" d="M600 220l166 54h-20l-146-47z"/>
+<circle cx="600" cy="256" r="9" fill="#cfddd2"/>
+<path fill="#dfe9dd" d="M440 274h320v9H440z"/></g><path fill="#b3c9c0" d="M446 270h308v28H446z"/><path fill="#9dbab2" d="M718 270h36v28h-36z"/><text x="600" y="291" text-anchor="middle" font-family="Georgia,serif" font-size="20" letter-spacing="4" fill="#12353a">SAPERE AVDE</text>
+<path fill="#dfe9dd" d="M442 396h316v7H442z"/><path fill="#b9cdc4" d="M434 403h332v8H434z"/><path fill="#94b1aa" d="M426 411h348v9H426z"/>
+<g fill="#0c2429">${TREES}</g>`}};
+// Gamma única: cada color passa al to de l'escena que té la mateixa claror. FIX són les excepcions.
+const TONE={
+mati:[['#14362a','#4b8469','#93c09a','#dcebc6','#fbfbe6'],{'#e3bf8c':'#e4efcd','#f3d9ab':'#f8fae2','#c79c6c':'#9fc3a0','#cfa675':'#c3d9b3','#a97f58':'#6fa085','#a9cdbd':'#93c3a0','#8abb9d':'#7fb392','#7f9f72':'#356b53','#a3bd8c':'#4c8467','#6b5844':'#1f4a39','#8fd0d4':'#a5d0b0','#c5ebe6':'#d5ebcf','#5f9a6c':'#4f8a6d','#4a8459':'#427a60'}],
+migdia:[['#143a55','#3b78a0','#83b7d5','#cfe6f1','#fbfeff'],{'#4f8f5a':'#24597d','#5b9c65':'#2f688d','#7a5a40':'#1a4562','#d9704f':'#2f6b93','#7d6c66':'#2b5f83','#86b8cf':'#76aecd','#f1dfb5':'#8fc0db','#dcc48f':'#7bb1cf','#c9ab75':'#68a0c1','#8fc4d8':'#8fc4de','#7a5a34':'#1d4e70'}],
+tarda:[['#3a1814','#96452f','#d98254','#f8d3a2','#fff6e2'],{'#3d929a':'#c06a45','#2b7884':'#a3533a','#1d5f6d':'#823d2d','#6d7d45':'#7a3627','#5f6f3d':'#6d2f23','#8fd0d0':'#f0b27c','#d99a72':'#cd7a50','#9c6248':'#8d4231','#7a4838':'#6f3126','#e4573d':'#e4573d','#ffd166':'#ffe09a'}]};
+for(const k in TONE){
+  const[q,fix]=TONE[k],rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const to=h=>{if(h.length<7)h='#'+[...h.slice(1)].map(c=>c+c).join('');if(fix[h])return fix[h];const[a,b,c]=rgb(h),v=(a*.3+b*.59+c*.11)/255*4,i=Math.min(3,v|0),A=rgb(q[i]),B=rgb(q[i+1]);return'#'+A.map((x,j)=>Math.round(x+(B[j]-x)*(v-i)).toString(16).padStart(2,'0')).join('')};
+  for(const p of['front','back'])L[k][p]=L[k][p].replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/g,to);
+}
+const sky=(k,id)=>`<defs><linearGradient id="${id}" x2="0" y2="1"><stop offset=".2" stop-color="${L[k].sky[0]}"/><stop offset=".75" stop-color="${L[k].sky[1]}"/></linearGradient></defs><path fill="url(#${id})" d="M0 0h1200v700H0z"/><g fill="#fff0ea">${L[k].back}</g>`;
+const hour=()=>{const h=new Date().getHours();return h<6||h>=21?'nit':h<11?'mati':h<15?'migdia':h<19?'tarda':'vespre'};
+const DITA={"mati": ["Gutta cavat lapidem", "La gota forada la pedra. Ovidi, Pòntiques IV, 10, 5"], "migdia": ["Disce ut doceas", "Aprèn per poder ensenyar. Frase composta per a aquest racó"], "tarda": ["Festina lente", "Afanya’t a poc a poc. Adagi que Suetoni atribueix, en grec, a August"], "vespre": ["Possunt, quia posse videntur", "Poden perquè creuen que poden. Virgili, Eneida V, 231"], "nit": ["Sapere aude", "Atreveix-te a saber. Horaci, Epístoles I, 2, 40"]};
+// Una afirmació per dia, en ordre; quan s'acaben, torna a començar.
+const AF=["Avui només cal fer el tros d’avui.", "Cada tema que estudio es queda amb mi.", "No cal que sigui perfecte: cal que hi torni.", "Sé més llatí que ahir.", "Una estona de concentració val més que un dia de culpa.", "Puc anar a poc a poc i arribar lluny.", "Descansar també forma part de preparar-me.", "He superat dies difícils i avui també puc.", "El meu ritme és el bo per a mi.", "Començar és la part més difícil, i ja soc aquí.", "Un dia, tot això ho explicaré a classe.", "No he de saber-ho tot avui.", "Cada repàs fa el camí més fàcil.", "Confio en la feina que ja he fet.", "Equivocar-me ara m’ensenya per al dia de la prova.", "Soc capaç d’entendre coses complicades.", "La constància pesa més que un mal dia.", "Estudio una cosa que m’estimo.", "Puc tornar a començar a qualsevol hora.", "El que avui costa, demà em sonarà.", "No em comparo: segueixo el meu camí.", "Un bloc fet ja és un bon dia d’estudi.", "Tinc paciència amb mi.", "Hi haurà alumnes que descobriran el llatí amb mi.", "Respiro, trio un tema i començo.", "La meva vàlua no depèn d’una nota.", "Pas a pas, el temari es va fent meu.", "Puc amb el tema que tinc al davant.", "Avui estudio amb calma i amb ganes d’aprendre.", "Les carreres de fons es fan quilòmetre a quilòmetre.", "Demanar ajuda també és avançar.", "Estic construint la vida que vull."];
+const daily=()=>{const d=new Date(),t=AF[Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5%AF.length],u=cat()&&AFC[t]||t;if($('dia').textContent!==u)$('dia').textContent=u};
+const cat=()=>S.esp==='catala';
+const DITAC={"mati": ["Cantaven los aucells", "Ramon Llull, Llibre d’amic e amat"], "migdia": ["La paraula viva", "la idea que Joan Maragall posa al centre de la poesia"], "tarda": ["Veles e vents", "Ausiàs March, poema XLVI: «Veles e vents han mos desigs complir»"], "vespre": ["Res no és mesquí", "Joan Salvat-Papasseit, L’irradiador del port i les gavines, 1921"], "nit": ["Vigila, esperit", "Joan Maragall, «Excelsior», dins Poesies, 1895"]};
+const INS=[['GVTTA CAVAT LAPIDEM','CANTAVEN LOS AUCELLS'],['DISCE VT DOCEAS','LA PARAULA VIVA'],['FESTINA LENTE','VELES E VENTS'],['POSSVNT QVIA POSSE VIDENTVR','RES NO ÉS MESQUÍ'],['textLength="296"','textLength="206"'],['SAPERE AVDE','VIGILA, ESPERIT']];
+const front=k=>cat()?INS.reduce((t,[a,b])=>t.replace(a,b),L[k].front):L[k].front;
+const AFC={'Sé més llatí que ahir.':'Avui sé una mica més que ahir.','Hi haurà alumnes que descobriran el llatí amb mi.':'Hi haurà alumnes que descobriran la literatura amb mi.'};
+let shown='',done='';
+function look(){
+  const k=L[S.look]?S.look:hour();
+  if(done!==S.esp){done=S.esp;shown='';$('looks').innerHTML=Object.keys(L).map(k=>`<button id="l-${k}" data-k="${k}" title="${L[k].w}"><svg viewBox="330 170 540 324" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky(k,'gt-'+k)}${front(k)}</svg>${L[k].n}</button>`).join('')}
+  document.querySelectorAll('[data-esp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.esp===S.esp));
+  if(k!==shown){shown=k;$('sky').innerHTML=sky(k,'gs');$('view').innerHTML=front(k)+land(L[k].c.land);for(const v in L[k].c)document.documentElement.style.setProperty('--'+v,L[k].c[v])}
+  const q=(cat()?DITAC:DITA)[k];$('dita').innerHTML=`<i lang="${cat()?'ca':'la'}">${q[0]}</i>: ${q[1]}.`;
+  for(const b of $('looks').children)b.setAttribute('aria-pressed',b.dataset.k===k);
+  $('auto').setAttribute('aria-pressed',!L[S.look]);
+}
+
+$('pre').innerHTML=PRE.map(([f,r],i)=>`<button id="p${i}" data-i="${i}">${f} / ${r}</button>`).join('');
+$('mix').innerHTML=SND.map(([k,l])=>`<label class="snd" for="s-${k}">${l}<input type="range" id="s-${k}" data-k="${k}" min="0" max="100"></label>`).join('');
+
+function tick(){
+  daily();
+  if(S.end&&left()<=0)finish();
+  const s=Math.ceil(left()),p=1-left()/total();
+  $('time').textContent=S.hide?'Mostra el temps':String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  $('time').title=S.hide?'':'Prem per amagar el temps';
+  const o=L[shown].go(Math.min(1,Math.max(0,p)));$('moon').style.left=o[0]+'%';$('moon').style.top=o[1]+'%';
+}
+function next(){S.phase=S.phase==='f'?'r':'f';S.end=0;S.left=total()}
+function finish(){
+  const at=new Date(S.end),study=S.phase==='f';
+  if(study){S.n++;if(S.day!==day(at)){S.day=day(at);S.blocks=S.mins=0}S.blocks++;S.mins+=S.f}
+  next();chime();draw();save();
+  $('say').textContent=study?(S.n%4===0?'Quatre blocs fets: ara toca un descans llarg.':'Bloc acabat. Aixeca’t una mica i descansa.'):'Descans acabat. Quan vulguis, tornem-hi.';
+}
+function draw(){
+  look();
+  if(!S.end&&S.day!==day()){S.day=day();S.blocks=S.mins=0}
+  document.body.className=(S.calm?'calm ':'')+(S.phase==='r'?'rest':'');
+  $('calm').textContent=S.calm?'Mostra-ho tot':'Només el paisatge';$('calm').setAttribute('aria-pressed',S.calm);
+  $('go').textContent=S.end?'Pausa':left()<total()?'Continua':'Comença';
+  const t=S.tasks.find(t=>!t.d);
+  $('now').textContent=S.phase==='r'?'Descans':t?t.t:'Hora d’estudiar';
+  $('now').title=$('now').textContent;
+  $('fm').value=S.f;$('rm').value=S.r;
+  PRE.forEach(([f,r],i)=>$('p'+i).setAttribute('aria-pressed',f===S.f&&r===S.r));
+  $('list').innerHTML=S.tasks.map((t,i)=>`<li class="${t.d?'done':''}"><label for="t${i}"><input type="checkbox" id="t${i}" data-i="${i}" ${t.d?'checked':''}><span>${esc(t.t)}</span></label><button data-x="${i}" aria-label="Elimina ${esc(t.t)}">Elimina</button></li>`).join('');
+  $('none').hidden=S.tasks.length>0;$('undo').hidden=!gone;
+  $('stat').textContent=S.blocks?`Avui: ${S.blocks} ${S.blocks===1?'bloc':'blocs'}, ${S.mins} minuts d’estudi.`:'Avui encara no has completat cap bloc.';
+  SND.forEach(([k])=>$('s-'+k).value=S.mix[k]||0);
+  tick();
+}
+const TEML=[
+["Llengua: orígens, sons i mètrica", 1, ["El llatí en el context de les llengües indoeuropees. Alfabets grec i llatí. Tendència fonològica de l’alfabet llatí.", "Vocals i diftongs. Consonants i semiconsonants. Les sonants: concepte i evolució.", "Quantitat vocàlica i sil·làbica. L’accent llatí. Repercussió en el vers i en la prosa. La pervivència de la col·locació de l’accent llatí en les llengües romàniques peninsulars.", "Nocions generals sobre mètrica grega. Prosòdia i mètrica llatina. Peus i versos més emprats.", "Composició i derivació de paraules d’arrel grecollatina. Prefixes i sufixes. El lèxic llatí: neologismes, cultismes, terminologia científica i tècnica, etc. L’adaptació de topònims i antropònims grecollatins en les llengües romàniques peninsulars.", "Trets generals de l’evolució del llatí a les llengües romàniques."]],
+["Morfologia nominal", 7, ["Concepte i estructura de la flexió nominal en les llengües clàssiques. Fonaments indoeuropeus de la flexió llatina. Sincretismes.", "Concepte i estructura de la flexió nominal. Flexió dels temes en –a i en –e.", "Concepte i estructura de la flexió nominal. Flexió dels temes en –o i en –u.", "Concepte i estructura de la flexió nominal. Flexió dels temes en –i i en consonant.", "Conceptes generals sobre la flexió nominal grega. Influx de la llengua grega en l’evolució de la llengua llatina. L’adaptació de la flexió grega a la flexió llatina.", "Nocions generals sobre l’adjectiu en les llengües clàssiques. Classificació, morfosintaxi i graus de l’adjectiu en llatí. La concordança.", "Característiques de la flexió pronominal en les llengües clàssiques. Morfosintaxi dels pronoms personals, reflexius i possessius en llatí.", "Morfosintaxi dels pronoms relatius, interrogatiu indefinit i indefinits en llatí. Estudi especial de les oracions de relatiu. Estudi de les interrogatives indirectes.", "Morfosintaxi dels pronoms demostratius, anafòric i identificatiu en llatí. Els numerals.", "Morfosintaxi d’adverbis i preposicions en les llengües clàssiques."]],
+["Morfologia verbal", 17, ["Fonaments indoeuropeus, estructura i evolució de la flexió verbal en les llengües clàssiques. Categories gramaticals de temps, aspecte i mode: els temes verbals. Categories de persona, número i veu. El sistema de les desinències personals.", "Tema de present en llatí: tipus. Característiques temporals-modals.", "Tema de perfet en llatí: tipus. Característiques temporals modals.", "Morfosintaxi de les formes nominals del verb en llatí: l’infinitiu. L’infinitiu històric. Les formacions passiva i perifràstica.", "Morfosintaxi de les formes nominals del verb en llatí: participis. L’ablatiu absolut. Gerundi, gerundiu i supí.", "Els verbs esse, velle, ferre, ire i els seus compostos. El verb fieri. Verbs deponents: concepte i classe. Verbs impersonals i defectius."]],
+["Sintaxi", 23, ["La sintaxi: concepte. Funció dels casos en les llengües clàssiques. Corrents actuals sobre l’estudi dels casos. El nominatiu en llatí: usos i valors. El vocatiu en llatí: la seva posició enfront la resta de casos.", "L’acusatiu en llatí: usos i valors.", "El genitiu en llatí: usos i valors. El datiu en llatí: usos i valors.", "L’ablatiu en llatí: usos i valors. El locatiu en llatí: usos.", "El mode verbal i la modalitat de la frase en llatí: concepte. Funcions atribuïdes als modes llatins. Posició de l’imperatiu enfront la resta dels modes.", "L’indicatiu en el sistema dels modes en la llengua llatina: abast de la noció mode de la realitat. Els seus usos objectius i en funció potencial i irreal.", "L’ordre de paraules en la frase. La concordança. Fenòmens estilístics relacionats amb la construcció en les llengües clàssiques. Justaposició i coordinació. La subordinació.", "Les proposicions substantives en llatí.", "Proposicions adverbials en llatí: temporals, casuals i comparatives.", "Proposicions adverbials en llatí: consecutives, finals, condicionals i concessives.", "Atracció modal. Correlació de temps. Estil directe vers estil indirecte."]],
+["Literatura i pensament", 34, ["Evolució de l’èpica grecollatina. Èpica arcàica. Virgili. L’èpica del segle I d. C. Influència en la literatura posterior.", "Poesia didàctica llatina. Pervivència del gènere.", "Poesia lírica i bucòlica. Influència en la literatura occidental.", "Poesia elegíaca. Estudi especial d’Ovidi. Influència en la literatura occidental.", "Origen i evolució de la poesia dramàtica en el món clàssic. El teatre romà. Lectures i representacions teatrals. Poetes tràgics llatins.", "La comèdia llatina. Plaute i Terenci. El mim. L’atel·lana. Influència en la literatura occidental.", "La sàtira i l’epigrama. Horaci i Marcial. Influència en la literatura occidental.", "Nocions generals sobre la historiografia grecollatina. Historiografia llatina: tendències i evolució. Pervivència de les concepcions historiogràfiques llatines en la literatura occidental.", "La faula i la novel·la. Influència en la literatura posterior.", "Literatura epistolar. Influència de la literatura occidental.", "Retòrica i oratòria romanes. Ciceró. Causes del declivi de l’oratòria i de l’auge simultani de la retòrica. Pervivència d’ambdues en la literatura occidental.", "La literatura jurídica llatina. Institucions judicials. El Dret romà. Pervivència en la cultura occidental.", "Evolució de la filosofia romana. Pervivència en la cultura occidental.", "Ciència i tècnica a Roma. Enginyeria, urbanisme i vies de comunicació. La seva empremta en el món occidental. La seva aplicació didàctica.", "Els principals autors de la literatura cristiana. Influència del llatí dels cristians en l’evolució general de la llengua llatina."]],
+["Religió, mites i vida festiva", 49, ["Trets generals de la religió a Roma. El culte imperial. Empremtes en la cultura occidental.", "Cosmogonia, teogonia i antropogonia en el món clàssic. Llegendes heròiques de la mitologia clàssica. Influència en la cultura occidental.", "Festes i jocs en el món grecoromano. Oci, esport i salut corporal. Influència en la cultura occidental.", "El còmput del temps a Roma. Pesos i mesures.", "Les distintes interpretacions dels mites clàssics en l’antiguitat. La reinterpretació cristiana dels mites pagans. La utilització de la simbologia dels mites en la literatura, les arts plàstiques i altres branques de la ciència. La seva aplicació didàctica."]],
+["Geografia i història", 54, ["Geografia del món grecoromà. Condicionament de la geografia en la política i en l’economia romana.", "Origen de Roma: llegenda i història. La conquesta de la Península itàlica.", "Roma i la seva lluita per l’hegemonia del Mediterrani. La seva repercussió en la història d’occident.", "El principat d’August i els seus successors fins a l’any 193 d. C. La seva repercussió en la història d’Occident.", "Grecs i romans a Hispània. Les seves empremtes culturals i els restes materials.", "La romanització d’Europa i la seva empremta. La descomposició de l’Imperi romà: causes i efectes."]],
+["Societat, art i llegat", 60, ["Classes socials a Roma.", "Formes de govern a Roma i la seva evolució. Estudi comparatiu amb l’estructura i evolució de l’organització políticosocial atenenca.", "Les magistratures a Roma. Les assemblees: comicis i senat. La seva pervivència en el mundo occidental.", "L’exèrcit en el món grecoromà. La seva pervivència en el món occidental.", "La vida privada en el món grecoromà: vivenda, naixement, educació, matrimoni i mort. El paper de la dona en l’antiguitat. La seva empremta en el món occidental.", "Arquitectura en el món grecoromà: religiosa, civil, militar. Empremta en el món occidental.", "escultura. Pintura. Ceràmica. Mosaic. Altres arts en el món grecoromà. Empremtes a la cultura occidental.", "Estudi de les fonts: arqueologia, epigrafia, paleografia, numismàtica, codicologia.", "Pervivència del món grecoromà en la història cultural de cada una de les comunitats autònomes."]]];
+const TEMC=[["Comunicació, llengua i societat", 1, ["Teoria de la comunicació. Elements de la comunicació. Funcions del llenguatge. El signe lingüístic.", "Sistemes de comunicació lingüístics i no lingüístics. Els llenguatges de la televisió, del cinema, de la ràdio, del còmic i de la publicitat.", "La diversitat lingüística al món actual. Les famílies lingüístiques. Les llengües romàniques. El català a la Romània.", "Principals etapes de la història de la llengua catalana, fins al segle XIX.", "La llengua i la lingüística catalana de finals del segle XIX i principis del XX. Antoni M. Alcover, Pompeu Fabra i les seves obres respectives.", "La continuació de l’obra del Diccionari. Francesc de Borja Moll. Manuel Sanchís Guarner. Els principals corrents de la lingüística catalana actual.", "Extensió de la llengua catalana. Projecció de la cultura catalana al món. Caracterització dels dialectes del català oriental i del català occidental.", "Llengua i societat en el domini lingüístic actual: àmbits d’ús, registres, actituds. Diglòssia i conflicte lingüístic.", "Estatut jurídic de la llengua catalana als territoris on es parla. El procés de normalització. Problemes d’interferència de llengües i d’estandardització."]], ["Discurs i lèxic", 10, ["El discurs. Les propietats textuals: adequació, coherència, cohesió. La puntuació.", "El discurs. La tipologia de texts (narratius, descriptius, explicatius, argumentatius, conversacionals, etc.).", "El lèxic català: origen, formació i estructura.", "El significat de les paraules. Polisèmia, sinonímia i antonímia."]], ["Gramàtica", 14, ["L’oració. Classes. Estructura. Elements i funcions. Modalitats.", "El sintagma nominal. Estructura i funcions. Morfologia del substantiu i de l’adjectiu.", "L’article, els demostratius, els possessius, els numerals i els indefinits.", "Els pronoms personals forts. Els pronoms febles. Funcions, combinacions i variants geogràfiques.", "El sintagma verbal. Estructura. La complementació verbal.", "El verb. Aspectes. Morfologia. Perífrasi. Principals variants geogràfiques.", "L’adverbi. La preposició i la conjunció. Classes i funcions.", "L’oració composta. Coordinació, juxtaposició i subordinació.", "L’oració substantiva. Classes i funcions.", "L’oració de relatiu. Classes i funcions.", "L’oració adverbial. Classes i funcions."]], ["Expressió, sons i ortografia", 25, ["La comunicació oral. Models i tècniques.", "La comunicació escrita. Models i tècniques.", "Estratègies de l’exposició oral i de la composició escrita: generar i organitzar idees, fer esquemes, exposar/redactar, revisar i valorar.", "El sistema fonològic del català. Sons i fonemes. La síl·laba. El procés de fonació.", "El sistema vocàlic. Variants geogràfiques. Fenòmens de contacte. Diftong. Ortografia. Apostrofació. Accentuació gràfica i dièresi.", "El sistema consonàntic. Variants geogràfiques. Ortografia dels sons oclusius, fricatius i africats.", "El sistema consonàntic. Ortografia dels sons laterals, nasals i vibrants. Ortografia de la “h”. Fenòmens de contacte consonàntic.", "Possibles enfocaments didàctics de l’ensenyament de la llengua."]], ["Teoria literària i orígens", 33, ["La llengua literària. Recursos estilístics (fonètics, sintàctics i lèxico-semàntics). La mètrica.", "Els gèneres literaris. La sociologia de la literatura. L’anàlisi i la crítica literària.", "Les fonts i els orígens de la literatura occidental. La Bíblia. Els clàssics greco-llatins."]], ["De Llull al Neoclassicisme", 36, ["La literatura medieval. Ramon Llull.", "Les cròniques medievals.", "La literatura religiosa i moralitzant dels segles XIV i XV. Francesc Eiximenis. Sant Vicent Ferrer. Anselm Turmeda. Sor Isabel de Villena.", "L’Humanisme. Bernat Metge.", "La poesia lírica dels segles XIV i XV. Ausiàs March.", "La narrativa en prosa i en vers en els segles XIV i XV. Jaume Roig. Joan Roís de Corella.", "Curial e Güelfa. Tirant lo Blanc.", "La literatura de tradició oral. Principals reculls i recopiladors.", "La literatura dels segles XVI al XIX. Renaixement, Barroc i Neoclassicisme. La situació de Menorca."]], ["De la Renaixença a les avantguardes", 45, ["El Romanticisme. La Renaixença. Els Jocs Florals. Els gèneres. Les revistes literàries. La Renaixença a les Illes Balears i a València.", "La poesia del segle XIX. Jacint Verdaguer.", "El teatre del segle XIX. Frederic Soler. Els autors mallorquins. Àngel Guimerà.", "La narrativa històrica, realista i costumista. El Naturalisme. Narcís Oller.", "El Modernisme. Pensament i evolució. Gabriel Alomar.", "La poesia modernista. Decadentisme. Simbolisme. Prerafaelitisme. Joan Maragall.", "Miquel Costa i Llobera. Joan Alcover. L’Escola Mallorquina.", "El teatre modernista. Santiago Rusiñol.", "La novel·la modernista. Víctor Català. Prudenci Bertrana. Joan Puig i Ferreter.", "El conte entre el Modernisme i la guerra civil. Joaquim Ruyra. Salvador Galmés.", "El noucentisme. Pensament i evolució. Eugeni d’Ors.", "Guerau de Liost. Josep Carner.", "Les avantguardes. Joan Salvat-Papasseit. J.V. Foix."]], ["Del postsimbolisme a l’actualitat", 58, ["La poesia postsimbolista. Carles Riba.", "El teatre des del Modernisme fins a la guerra civil. Josep M. de Sagarra.", "La novel·la psicològica. Mercè de Rodoreda. Llorenç Villalonga.", "El periodisme. Miquel dels Sants Oliver. Gaziel. L’obra de Josep Pla.", "Bartomeu Roselló-Pòrcel. Màrius Torres. Agustí Bartra.", "Pere Quart. Salvador Espriu. Joan Vinyoli.", "La literatura de postguerra. L’exili. Pere Calders.", "Els principals corrents de la literatura universal en la segona meitat del segle XX i la seva representació en la literatura catalana.", "La literatura des dels seixanta fins al 1975. Manuel de Pedrolo. Gabriel Ferrater. Vicent Andrés Estellés.", "L’assaig filosòfic, religiós, polític, cultural, literari i historiogràfic del segle XX. Joan Fuster.", "La literatura des de 1975 fins als nostres dies.", "Els gèneres principals de la narrativa popular contemporània: el relat d’aventures, fantàstic, de terror, policíac, històric, eròtic, de ciència ficció, etc.", "La literatura, la música i els mitjans de comunicació de masses.", "Possibles enfocaments didàctics de la literatura."]]];
+const PROG=[
+['El document',['Portada: dades d’identificació, cos i especialitat','Índex numerat de les situacions d’aprenentatge','Cos de la programació: 70 pàgines com a màxim','Bibliografia (com la portada i l’índex, no compta per a les 70)','Annexos: mostra de material, 20 pàgines com a màxim','Format: A4, Arial 11, interlineat 1,5; taules a 9 pt; PDF']],
+['La programació del curs',['Curs, nivell i matèria de l’especialitat','Intencions i finalitats educatives','Competències específiques','Criteris d’avaluació','Sabers','Competències transversals','Connexió amb altres matèries','Gestió de l’aula i agrupament de l’alumnat','Mesures i suports. Inclusió i perspectiva de gènere','Distribució temporal','Entre 6 i 8 situacions d’aprenentatge, almenys 6 desenvolupades']],
+['Cada situació d’aprenentatge',['Títol, curs i matèria o àmbit','Descripció: context i repte','Competències i matèries associades','Competències o components transversals','Objectius i criteris d’avaluació','Sabers','Metodologia i recursos','Activitats inicials, de desenvolupament, d’estructuració i d’aplicació','Vectors (a l’ESO) o components transversals (al batxillerat)','Mesures i suports']],
+['La defensa',['Exposició de la programació: fins a 15 minuts','Situació d’aprenentatge: en tries una de tres tretes a l’atzar','Preparació prèvia: 45 minuts','Preguntes del tribunal: 10 minuts']]];
+const li=(t,n)=>`<li>${n?`<b>${n}</b>`:''}<span>${t}</span><button data-t="${n?`Tema ${n}. `:''}${t}" aria-label="Estudia ara: ${t}">Ara</button></li>`;
+const box=(h,l)=>`<details name="g"><summary>${h}</summary><ul>${l}</ul></details>`;
+function view(p){
+  $('vT').setAttribute('aria-pressed',!p);$('vP').setAttribute('aria-pressed',p);
+  $('body').innerHTML=p?'<p>Segons la convocatòria de Catalunya per al 2027, per a ESO i batxillerat. «Ara» posa la part sota el dibuix.</p>'+PROG.map(([h,a])=>box(h,a.map(t=>li(t)).join(''))).join('')+'<p style="margin-top:14px">Font: <a href="https://secundaria.info/docu/professorat:oposicions:2027:convocatoriaindexada">Resolució EDF/4211/2026</a>, base 7.3 i annex 5.</p>'
+  :'<p>Obre només el bloc que et toqui. «Ara» posa el tema sota el dibuix.</p>'+(cat()?TEMC:TEML).map(([h,n,a])=>box(h,a.map((t,i)=>li(t,n+i)).join(''))).join('')+`<p style="margin-top:14px">Títols literals del <a href="https://caib.es/dir3/A04013518/doc/temaris_opos/OPOS%20COS%20590/${cat()?"0590051_LLENGUA_CATAL_LLITERATU":"0590003_LLATI"}.pdf">temari oficial en català</a> publicat pel Govern de les Illes Balears.</p>`;
+  $('body').scrollTop=0;
+}
+const act=f=>{f();draw();save()};
+
+function audio(){
+  if(!ac){
+    ac=new(window.AudioContext||window.webkitAudioContext)();
+    bus=ac.createGain();bus.gain.value=.6;bus.connect(ac.destination);
+    const sr=ac.sampleRate,N=sr*8,mk=fn=>{const b=ac.createBuffer(1,N,sr);fn(b.getChannelData(0));return b};
+    const white=mk(d=>{for(let i=0;i<N;i++)d[i]=Math.random()*2-1});
+    const br=d=>{let v=0;for(let i=0;i<N;i++){v=(v+.02*(Math.random()*2-1))/1.02;d[i]=v*3.5}const e=d[N-1]-d[0];for(let i=0;i<N;i++)d[i]-=e*i/N};
+    const brown=mk(br);
+    const fire=mk(d=>{br(d);for(let i=0;i<N;i++)d[i]*=.35;for(let c=0;c<75;c++){const p=Math.random()*(N-3000)|0,a=.15+Math.random()**3*.8,l=80+Math.random()*500;for(let j=0;j<l*5;j++)d[p+j]+=(Math.random()*2-1)*a*Math.exp(-j/l)}});
+    const flt=(type,f,q=.5)=>{const x=ac.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;return x};
+    const lfo=(hz,amt,to)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;g.gain.value=amt;o.connect(g).connect(to);o.start()};
+    const sw=ac.createGain();sw.gain.value=.6;lfo(.11,.45,sw.gain);
+    const wf=flt('bandpass',420,1.2);lfo(.07,200,wf.frequency);
+    const def={rain:[white,.22,flt('highpass',900),flt('lowpass',6500)],sea:[brown,1.3,flt('lowpass',1100),sw],wind:[white,.6,wf],fire:[fire,.8,flt('lowpass',5000)],brown:[brown,1,flt('lowpass',420)]};
+    for(const k in def){const[b,g,...fx]=def[k],s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;s.loop=true;v.gain.value=0;let n=s;for(const x of fx)n=n.connect(x);n.connect(v).connect(bus);s.start();vol[k]={v,g}}
+  }
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+const mixNow=()=>{if(ac)for(const k in vol)vol[k].v.gain.setTargetAtTime(((S.mix[k]||0)/100)**2*vol[k].g,ac.currentTime,.15)};
+function chime(){if(!ac)return;[523.25,659.25,783.99].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.35;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+2.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+2.3)})}
+// El navegador només deixa sonar res després d'un clic o una tecla.
+const wake=()=>{if(S.end||Object.values(S.mix).some(Number)){try{audio();mixNow()}catch{}}};
+document.addEventListener('click',wake);document.addEventListener('keydown',wake);
+
+const toggle=()=>act(()=>{$('say').textContent='';if(S.end){S.left=left();S.end=0}else S.end=Date.now()+S.left*1000});
+$('go').onclick=toggle;
+$('reset').onclick=()=>act(()=>{S.end=0;S.left=total();$('say').textContent=''});
+$('skip').onclick=()=>act(()=>{next();$('say').textContent=''});
+$('looks').onclick=e=>{const b=e.target.closest('button');if(b){act(()=>S.look=b.dataset.k);scrollTo(0,0)}};
+$('auto').onclick=()=>{act(()=>S.look='auto');scrollTo(0,0)};
+$('time').onclick=()=>act(()=>S.hide=!S.hide);
+$('calm').onclick=()=>act(()=>{S.calm=!S.calm;scrollTo(0,0)});
+$('full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{$('say').textContent='Aquí no es pot obrir a pantalla completa.'}};
+document.addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'Surt de pantalla completa':'Pantalla completa');
+// Canviar la durada conserva el temps que ja ha passat.
+const len=(f,r)=>act(()=>{const used=total()-left();S.f=f;S.r=r;const l=Math.max(1,total()-used);S.left=l;if(S.end)S.end=Date.now()+l*1000});
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b)len(...PRE[b.dataset.i])};
+const num=(e,max,old)=>Math.min(max,Math.max(1,Math.round(+e.value)||old));
+$('fm').onchange=$('rm').onchange=()=>len(num($('fm'),180,S.f),num($('rm'),60,S.r));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-esp]');if(!b)return;act(()=>S.esp=b.dataset.esp);if($('who').open)$('who').close();if($('dlg').open)view(false)});
+$('open').onclick=()=>{view(false);$('dlg').showModal()};
+$('shut').onclick=()=>$('dlg').close();
+$('vT').onclick=()=>view(false);$('vP').onclick=()=>view(true);
+$('dlg').onclick=e=>{
+  if(e.target===$('dlg'))return $('dlg').close();
+  const t=e.target.closest('[data-t]')?.dataset.t;if(!t)return;
+  act(()=>{S.tasks=[{t,d:false},...S.tasks.filter(x=>x.d||x.t!==t)];gone=null});
+  $('dlg').close();scrollTo(0,0);$('go').focus();
+};
+$('add').onsubmit=e=>{e.preventDefault();const t=$('task').value.trim();if(t)act(()=>{S.tasks.push({t,d:false});$('task').value=S.draft=''})};
+$('task').oninput=()=>{S.draft=$('task').value;save()};
+$('list').onchange=e=>{const i=e.target.dataset.i;act(()=>S.tasks[i].d=e.target.checked);$('t'+i).focus()};
+$('list').onclick=e=>{const i=e.target.dataset.x;if(i!==undefined){act(()=>gone=[+i,S.tasks.splice(i,1)[0]]);$('undo').focus()}};
+$('undo').onclick=()=>{act(()=>{S.tasks.splice(gone[0],0,gone[1]);gone=null});$('task').focus()};
+$('notes').oninput=()=>{S.notes=$('notes').value;save()};
+$('mix').oninput=e=>{S.mix[e.target.dataset.k]=+e.target.value;save();try{audio();mixNow()}catch{}};
+$('mute').onclick=()=>{act(()=>S.mix={});mixNow()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,input,textarea,dialog')){e.preventDefault();toggle()}});
+
+const start=d=>{
+  let o=d&&d.f?d:null;
+  if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o)S={...S,...o};
+  else $('who').showModal();
+  $('notes').value=S.notes;$('task').value=S.draft;draw();setInterval(tick,250);
+};
+start();
+}</script></body></html>
